@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Orrery — Portfolio Agent</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <h1>Orrery <span class="sub">Your Portfolio as an Agent</span></h1>
+  <p class="tagline">Ask a question about any of the 30 days of this series — Orrery retrieves the
+    actual README sections and source docstrings with a hand-rolled TF-IDF index (no vector database,
+    no embedding model) and answers with real citations, not a guess.</p>
+  <p class="hint" id="qwenNote"></p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="ask">Ask Orrery</button>
+  <button class="tab-btn" data-tab="verify">Verification</button>
+  <button class="tab-btn" data-tab="how">How it works</button>
+</nav>
+
+<main>
+  <section id="tab-ask" class="tab-panel active">
+    <div class="layout">
+      <div>
+        <div class="card">
+          <h2>Ask about the portfolio</h2>
+          <div class="examples" id="examples"></div>
+          <textarea id="questionInput" rows="2" placeholder="Which project uses a CRDT for offline sync?"></textarea>
+          <button id="btnAsk">Ask</button>
+        </div>
+        <div id="answerOut"></div>
+      </div>
+      <div class="card">
+        <h2 id="projectsHeading">Portfolio</h2>
+        <div id="projectsOut">Loading…</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-verify" class="tab-panel">
+    <div class="card">
+      <h2>Retrieval accuracy on known questions</h2>
+      <p class="hint">Measured against questions where the expected project is known from having
+        written every README in this series — not guessed after seeing what the index returns.</p>
+      <button id="btnSweep">Run sweep</button>
+      <div id="sweepOut"></div>
+    </div>
+  </section>
+
+  <section id="tab-how" class="tab-panel">
+    <h2>How it works</h2>
+    <ul>
+      <li><strong>Reads the real portfolio, not a hardcoded list.</strong> Orrery scans
+        <code>.claude/launch.json</code> — the same registry every project in this series already
+        registers itself in — for each project's folder, port and README, so it stays accurate as new
+        projects get added with no separate sync step.</li>
+      <li><strong>Hand-rolled TF-IDF retrieval</strong>, consistent with every other "from scratch"
+        algorithm this series built (Mentora's BKT, Vayal's Penman-Monteith, Udhavi's CRDT): term
+        frequency times inverse document frequency, cosine similarity between the question and every
+        README section and source docstring. No vector database, no embedding model.</li>
+      <li><strong>Code citations are real module docstrings</strong>, extracted with Python's own
+        <code>ast</code> module and cited by their actual file path — the same validation technique
+        Specwright and Mutant used to check LLM-generated code, reused here to read this project's own
+        source honestly.</li>
+      <li><strong>The optional Qwen answer is grounding-checked, not trusted on instruction alone.</strong>
+        If its answer mentions a real portfolio project that TF-IDF didn't actually retrieve for this
+        question, that's treated as a hallucinated citation and the extractive fallback is shown
+        instead — the same grounding discipline Morph's dataset-field check and Diorama's reference
+        check used, applied here to citations.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
